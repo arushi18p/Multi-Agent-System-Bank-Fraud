@@ -1,0 +1,252 @@
+[
+ {
+  "transaction_id": 12186,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 18986,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 15376,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 11491,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 19245,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 15108,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 18426,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 14921,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 11943,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 9614,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 12121,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 15057,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 218,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 5230,
+  "decision": "BLOCK",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 6847,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 13442,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 14727,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 8619,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 17864,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 959,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 1119,
+  "decision": "BLOCK",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 19628,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 16822,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 12610,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 9798,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 3503,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 13153,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 7552,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 8058,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 4488,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 10719,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 17530,
+  "decision": "BLOCK",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 10389,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 5466,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 4104,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 15299,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 2112,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 1664,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 10946,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 8509,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 15424,
+  "decision": "BLOCK",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 9651,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 16178,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 19145,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 14404,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 12922,
+  "decision": "FLAG FOR REVIEW",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 3595,
+  "decision": "APPROVE",
+  "fraud": 0
+ },
+ {
+  "transaction_id": 7375,
+  "decision": "APPROVE",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 1056,
+  "decision": "BLOCK",
+  "fraud": 1
+ },
+ {
+  "transaction_id": 10277,
+  "decision": "APPROVE",
+  "fraud": 0
+ }
+]

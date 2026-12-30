@@ -6,6 +6,6 @@ matplotlib
 streamlit
 jupyter
 langgraph
-langchain-google-genai
-langchain-core
+anthropic>=2.25,<3
+pydantic
 python-dotenv

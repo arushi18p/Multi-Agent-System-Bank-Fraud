@@ -1,16 +1,6 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
-from dotenv import load_dotenv
-import os
 import re
 import time
 from collections import defaultdict
-
-load_dotenv()
-
-llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash",
-    google_api_key=os.getenv("GOOGLE_API_KEY")
-)
 
 # max 10 requests per minute per session
 request_log = defaultdict(list)
