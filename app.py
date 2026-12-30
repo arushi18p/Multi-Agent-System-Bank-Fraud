@@ -8,7 +8,10 @@ import time
 import matplotlib.pyplot as plt
 import sys
 import os
+from agents.analyst_chat import ask_analyst
+from agents.claude_client import ClaudeUnavailable
 from agents.graph import build_graph
+from agents.transaction_store import TransactionStore
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 from sensitivity import (
@@ -214,9 +217,19 @@ def load_data():
     return pd.read_csv("data/processed/banksim_risk_scored.csv")
 
 
+@st.cache_resource
+def load_resources():
+    data = load_data()
+    return build_search_graph(data), TransactionStore(data), build_graph()
+
+
+def plain(text):
+    """Stop Streamlit reading dollar amounts as LaTeX."""
+    return str(text).replace("$", "\\$")
+
+
 df = load_data()
-G = build_search_graph(df)
-agent_graph = build_graph()
+G, store, agent_graph = load_resources()
 fraud_rows = df[df["fraud"] == 1].copy()
 
 
@@ -265,7 +278,9 @@ else:
 run_search = st.sidebar.button("Run Analysis")
 
 
-tab_main, tab_sensitivity, tab_agents = st.tabs(["Search Analysis", "Sensitivity Analysis", "Multi-Agent Workflow"])
+tab_main, tab_sensitivity, tab_agents, tab_chat = st.tabs(
+    ["Search Analysis", "Sensitivity Analysis", "Multi-Agent Workflow", "Analyst Chat"]
+)
 
 
 with tab_main:
@@ -607,37 +622,142 @@ with tab_sensitivity:
                 "CV total_risk": round(grp["total_risk"].std() / (grp["total_risk"].mean() + 1e-9), 4),
             })
         st.dataframe(pd.DataFrame(cv_rows), use_container_width=True)
-        
-    with tab_agents:
-        st.header("Multi-Agent Fraud Analysis")
-        st.write("Enter a customer and merchant ID to run the multi-agent pipeline.")
 
-        col1, col2 = st.columns(2)
-        with col1:
-            agent_customer = st.text_input("Customer ID (e.g. C1093826151)")
-        with col2:
-            agent_merchant = st.text_input("Merchant ID (e.g. M348934600)")
 
-        if st.button("Run Agent Pipeline"):
-            if agent_customer and agent_merchant:
-                with st.spinner("Running agents..."):
-                    result = agent_graph.invoke({
-                        "customer": agent_customer,
-                        "merchant": agent_merchant,
-                        "graph": G
-                    })
+def show_findings(title, findings):
+    st.write(f"**{title}**")
+    if not findings:
+        st.write("None found.")
+    for f in findings:
+        st.markdown(f"- {plain(f.claim)}  \n  *Evidence ({f.source}): {plain(f.evidence)}*")
 
-                if result.get("error"):
-                    st.error(result["error"])
-                else:
-                    st.subheader("Agent Results")
-                    col1, col2, col3 = st.columns(3)
-                    col1.metric("Risk Score", f"{result['risk_score']:.4f}")
-                    col2.metric("Amount", f"${result['amount']:.2f}")
-                    col3.metric("Decision", result["decision"])
 
-                    st.info(f"**Reason:** {result['decision_reason']}")
-                    st.write("**AI Explanation:**")
-                    st.write(result["llm_explanation"])
+def show_result(result):
+    case = result["case"]
+    st.subheader("Agent Results")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Risk Score", f"{result['risk_score']:.4f}")
+    col2.metric("Amount", f"${case['amount']:.2f}")
+    col3.metric("Decision", result["decision"])
+    st.info(f"**Reason:** {result['decision_reason']}")
+    if result["pair_transactions"] > 1:
+        st.caption(
+            f"This pair has {result['pair_transactions']} transactions. "
+            f"Showing the riskiest (day {case['step']})."
+        )
+    # Read straight from the dataset: the agents never receive the label.
+    actual_label = "Fraud" if df.loc[case["transaction_id"], "fraud"] == 1 else "Not fraud"
+    st.caption(f"Actual label: {actual_label} (from the dataset, not used in the decision)")
+
+    if result.get("investigation_error"):
+        st.warning(f"The decision stands, but there is no AI report: {result['investigation_error']}")
+    report = result.get("report")
+    if not report:
+        return
+
+    st.subheader("Investigation Report")
+    st.write(plain(report.summary))
+    st.write(
+        f"**Suggested action:** {report.recommended_action} "
+        f"({report.confidence} confidence). Advice for the reviewer; it does not change the decision."
+    )
+    show_findings("Red flags", report.red_flags)
+    show_findings("Mitigating factors", report.mitigating_factors)
+    if report.open_questions:
+        st.write("**Open questions**")
+        for q in report.open_questions:
+            st.markdown(f"- {plain(q)}")
+
+    st.write("**Fact check**")
+    if result.get("check_error"):
+        st.warning(f"This report has not been checked: {result['check_error']}")
+    else:
+        checks = result["checks"]
+        problems = [c for c in checks if c["verdict"] != "supported"]
+        if problems:
+            st.warning(f"{len(problems)} of {len(checks)} claims could not be confirmed.")
+            for c in problems:
+                st.markdown(f"- **{c['verdict']}:** {plain(c['claim'])}  \n  {plain(c['reason'])}")
+        else:
+            st.success(f"All {len(checks)} claims match the data.")
+    with st.expander("Data Claude looked up"):
+        st.json(result["tool_log"])
+
+
+with tab_agents:
+    st.header("Multi-Agent Fraud Analysis")
+    st.write(
+        "Rules make the decision. For transactions flagged for review, Claude then "
+        "investigates and a second check verifies its report."
+    )
+
+    flagged = df[(df["risk_score_scaled"] > 0.5) & (df["risk_score_scaled"] <= 0.8)]
+    with st.expander("Example flagged transactions to try"):
+        st.dataframe(flagged[["customer", "merchant", "category", "amount"]].head(10), hide_index=True)
+
+    col1, col2 = st.columns(2)
+    with col1:
+        agent_customer = st.text_input("Customer ID (e.g. C1093826151)")
+    with col2:
+        agent_merchant = st.text_input("Merchant ID (e.g. M348934600)")
+    force = st.checkbox("Investigate even if the transaction is not flagged")
+
+    if st.button("Run Agent Pipeline"):
+        if agent_customer and agent_merchant:
+            with st.spinner("Running agents..."):
+                st.session_state["agent_result"] = agent_graph.invoke({
+                    "customer": agent_customer,
+                    "merchant": agent_merchant,
+                    "store": store,
+                    "force_investigation": force,
+                })
+            st.session_state["chat"] = []
+        else:
+            st.warning("Please enter both a customer and merchant ID.")
+
+    agent_result = st.session_state.get("agent_result")
+    if agent_result:
+        if agent_result.get("error"):
+            st.error(agent_result["error"])
+        else:
+            show_result(agent_result)
+
+
+with tab_chat:
+    st.header("Analyst Chat")
+    context = None
+    if agent_result and not agent_result.get("error"):
+        report = agent_result.get("report")
+        context = {
+            "transaction": agent_result["case"],
+            "decision": agent_result["decision"],
+            "decision_reason": agent_result["decision_reason"],
+            "report": report.model_dump() if report else None,
+        }
+        st.caption(
+            f"Discussing {context['transaction']['customer']} and {context['transaction']['merchant']} "
+            f"({context['decision']})."
+        )
+    else:
+        st.caption("Ask about any customer, merchant or category. Run a case first to discuss it here.")
+
+    chat = st.session_state.setdefault("chat", [])
+    for m in chat:
+        with st.chat_message(m["role"]):
+            st.write(plain(m["content"]))
+
+    question = st.chat_input("e.g. Why was this flagged?", max_chars=500)
+    if question:
+        with st.chat_message("user"):
+            st.write(plain(question))
+        with st.chat_message("assistant"):
+            try:
+                with st.spinner("Looking into it..."):
+                    answer, tools_used = ask_analyst(store, question, chat, context)
+            except ClaudeUnavailable as e:
+                st.warning(str(e))
             else:
-                st.warning("Please enter both a customer and merchant ID.")
+                st.write(plain(answer))
+                if tools_used:
+                    st.caption("Looked up: " + ", ".join(sorted(set(tools_used))))
+                chat += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
